@@ -134,6 +134,16 @@ describe("toOmpModel", () => {
 		expect(mapped?.thinking?.efforts.map(String)).toEqual(["low", "high"]);
 	});
 
+	test("uses a positive integer output limit advertised by CPA", () => {
+		expect(toOmpModel({ ...base, max_tokens: 128000 })?.maxTokens).toBe(128000);
+	});
+
+	test("uses the fallback when the advertised output limit is invalid", () => {
+		for (const max_tokens of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1]) {
+			expect(toOmpModel({ ...base, max_tokens })?.maxTokens).toBe(16384);
+		}
+	});
+
 	test("treats a model whose only level is none as non-reasoning without an effort ladder", () => {
 		const mapped = toOmpModel({ ...base, supported_reasoning_levels: ["none"] });
 		expect(mapped?.reasoning).toBe(false);
